@@ -1,0 +1,18 @@
+name: build-waster
+on: [push, workflow_dispatch]
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: deps
+        run: vcpkg install "imgui[opengl2-binding,win32-binding]:x86-windows-static" minhook:x86-windows-static
+      - name: configure
+        run: cmake -B build -A Win32 -DCMAKE_TOOLCHAIN_FILE="$env:VCPKG_INSTALLATION_ROOT\scripts\buildsystems\vcpkg.cmake" -DVCPKG_TARGET_TRIPLET=x86-windows-static
+      - name: build
+        run: cmake --build build --config Release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Waster
+          path: build/Release/Waster.dll
